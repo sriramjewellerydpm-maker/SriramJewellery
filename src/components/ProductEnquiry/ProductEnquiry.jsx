@@ -70,7 +70,9 @@ const ProductEnquiry = ({ product }) => {
 
   const productUrl = `${window.location.origin}/products/${product._id}/description`;
   const chatLinkFor = (quote) =>
-    whatsAppLink(enquiryMessage({ productName: quote.productName, productUrl, quoteId: quote.quoteId }));
+    whatsAppLink(
+      enquiryMessage({ productName: quote.productName, productUrl, quoteId: quote.quoteId, category: product.category })
+    );
 
   const save = (customerName, customerMobile, channel) =>
     axiosSecure

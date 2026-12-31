@@ -1,6 +1,7 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
-import { whatsAppLink } from "../../utils/whatsapp";
+import { matchPath, useLocation } from "react-router-dom";
+import { useQuery } from "react-query";
+import { categoryGreeting, whatsAppGreeting, whatsAppLink } from "../../utils/whatsapp";
 import { useAnyDialogOpen } from "../../utils/dialogRegistry";
 
 // The owner's screens, and the admin sign-in: not for customers.
@@ -22,9 +23,16 @@ export const WhatsAppIcon = ({ className = "w-5 h-5" }) => (
  * sits on top of them. Not rendered when VITE_WHATSAPP_NUMBER is unset.
  */
 const WhatsAppButton = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const dialogOpen = useAnyDialogOpen();
-  const href = whatsAppLink();
+
+  // The category being viewed: a product page reads the product the page has
+  // already loaded (same query key, never fetched from here); the shop reads
+  // its ?category= filter.
+  const productId = matchPath("/products/:id/*", pathname)?.params.id;
+  const { data: product } = useQuery({ queryKey: ["product", productId], enabled: false });
+  const category = productId ? product?.category : new URLSearchParams(search).get("category");
+  const href = whatsAppLink(categoryGreeting(category) || whatsAppGreeting());
 
   if (!href || dialogOpen || HIDDEN_PATHS.test(pathname)) return null;
 

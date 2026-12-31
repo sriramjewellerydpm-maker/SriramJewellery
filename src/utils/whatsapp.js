@@ -20,6 +20,24 @@ export const shopWhatsAppNumber = () => {
   return digits.length >= 10 ? digits : null;
 };
 
+/**
+ * Opening lines for the categories that have their own wording. A category
+ * name is free text set by the owner ("Studs", "Gold Bangles", "necklaces"),
+ * so it is matched on the word, singular or plural, ignoring case. Any other
+ * category returns null and the caller keeps its usual message.
+ */
+const CATEGORY_GREETINGS = [
+  [/\bstuds?\b/i, "Hi, I'd like to know more about these studs."],
+  [/\bbangles?\b/i, "Hi, I'd like to know more about these bangles."],
+  [/\bnecklaces?\b/i, "Hi, I'd like to know more about this necklace."],
+];
+
+export const categoryGreeting = (category) => {
+  const name = String(category || "");
+  const match = CATEGORY_GREETINGS.find(([pattern]) => pattern.test(name));
+  return match ? match[1] : null;
+};
+
 export const whatsAppGreeting = () => String(import.meta.env.VITE_WHATSAPP_GREETING || "").trim() || DEFAULT_GREETING;
 
 /** https://wa.me/<number>?text=<message>, or null when no number is set. */
@@ -36,5 +54,9 @@ export const whatsAppLink = (text = whatsAppGreeting()) => {
  * price and none of the customer's details: WhatsApp already shows who is
  * writing, and a URL is not the place for them.
  */
-export const enquiryMessage = ({ productName, productUrl, quoteId }) =>
-  `Hi, I'd like to know more about ${productName}.\n${productUrl}\nEnquiry ref: ${quoteId}`;
+export const enquiryMessage = ({ productName, productUrl, quoteId, category }) => {
+  const greeting = categoryGreeting(category);
+  return greeting
+    ? `${greeting}\n${productName}\n${productUrl}\nEnquiry ref: ${quoteId}`
+    : `Hi, I'd like to know more about ${productName}.\n${productUrl}\nEnquiry ref: ${quoteId}`;
+};
